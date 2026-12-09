@@ -245,4 +245,4 @@ Potential areas for further development include authenticated GPS-device submiss
 
 ## License
 
-No license has been put in place yet.
+All rights reserved. See the repository license and usage terms.
