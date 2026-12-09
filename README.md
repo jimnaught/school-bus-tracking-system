@@ -226,4 +226,4 @@ Potential areas for further development include authenticated GPS-device submiss
 
 ## License
 
-No license has been specified yet. If you intend others to use, modify or distribute this project, add an appropriate open-source license file.
+No license has been put in place yet.
