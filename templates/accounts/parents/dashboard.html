@@ -1,0 +1,597 @@
+{% extends "base.html" %}
+
+{% block title %}
+Parent Dashboard
+{% endblock %}
+
+{% block page_title %}
+Parent Dashboard
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header mb-4">
+
+    <div>
+
+        <h2 class="fw-bold mb-1">
+            Welcome, {{ request.user.first_name|default:request.user.username }}
+        </h2>
+
+        <p class="text-muted mb-0">
+            View your learners and school transport information.
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- SUMMARY CARDS -->
+<!-- ================================================= -->
+
+<div class="row mb-4">
+
+
+    <!-- Parent -->
+
+    <div class="col-md-4 mb-3">
+
+        <div class="card shadow-sm border-0 h-100">
+
+            <div class="card-body">
+
+                <div class="d-flex align-items-center">
+
+                    <div class="me-3">
+
+                        <div
+                            class="rounded-circle bg-primary text-white
+                            d-flex align-items-center justify-content-center"
+                            style="width: 48px; height: 48px;"
+                        >
+
+                            <i class="fas fa-user"></i>
+
+                        </div>
+
+                    </div>
+
+
+                    <div>
+
+                        <small class="text-muted">
+                            Parent
+                        </small>
+
+                        <h5 class="fw-bold mt-1 mb-0">
+                            {{ request.user.get_full_name|default:request.user.username }}
+                        </h5>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Learners -->
+
+    <div class="col-md-4 mb-3">
+
+        <div class="card shadow-sm border-0 h-100">
+
+            <div class="card-body">
+
+                <div class="d-flex align-items-center">
+
+                    <div class="me-3">
+
+                        <div
+                            class="rounded-circle bg-success text-white
+                            d-flex align-items-center justify-content-center"
+                            style="width: 48px; height: 48px;"
+                        >
+
+                            <i class="fas fa-user-graduate"></i>
+
+                        </div>
+
+                    </div>
+
+
+                    <div>
+
+                        <small class="text-muted">
+                            Registered Learners
+                        </small>
+
+                        <h3 class="fw-bold mt-1 mb-0">
+                            {{ learners.count }}
+                        </h3>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Notifications -->
+
+    <div class="col-md-4 mb-3">
+
+        <div class="card shadow-sm border-0 h-100">
+
+            <div class="card-body">
+
+                <div class="d-flex align-items-center">
+
+                    <div class="me-3">
+
+                        <div
+                            class="rounded-circle bg-warning text-dark
+                            d-flex align-items-center justify-content-center"
+                            style="width: 48px; height: 48px;"
+                        >
+
+                            <i class="fas fa-bell"></i>
+
+                        </div>
+
+                    </div>
+
+
+                    <div>
+
+                        <small class="text-muted">
+                            Unread Notifications
+                        </small>
+
+                        <h3 class="fw-bold mt-1 mb-0">
+                            {{ unread_notifications }}
+                        </h3>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- ================================================= -->
+<!-- MY LEARNERS -->
+<!-- ================================================= -->
+
+<div class="card shadow-sm border-0 mb-4">
+
+    <div class="card-body">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <div>
+
+                <h5 class="fw-bold mb-1">
+                    My Learners
+                </h5>
+
+                <small class="text-muted">
+                    Learners linked to your parent account.
+                </small>
+
+            </div>
+
+        </div>
+
+
+        {% if learners %}
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+
+                    <tr>
+
+                        <th>#</th>
+
+                        <th>Learner</th>
+
+                        <th>Admission Number</th>
+
+                        <th>Grade</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                {% for learner in learners %}
+
+                    <tr>
+
+                        <td>
+                            {{ forloop.counter }}
+                        </td>
+
+
+                        <td>
+
+                            <div class="d-flex align-items-center">
+
+                                <div
+                                    class="rounded-circle bg-light
+                                    d-flex align-items-center
+                                    justify-content-center me-2"
+                                    style="width: 40px; height: 40px;"
+                                >
+
+                                    <i class="fas fa-user-graduate text-primary"></i>
+
+                                </div>
+
+
+                                <div>
+
+                                    <strong>
+
+                                        {{ learner.first_name }}
+                                        {{ learner.last_name }}
+
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+                        <td>
+                            {{ learner.admission_number }}
+                        </td>
+
+
+                        <td>
+
+                            <span class="badge bg-secondary">
+
+                                {{ learner.grade }}
+
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        {% else %}
+
+        <div class="text-center py-5">
+
+            <i
+                class="fas fa-user-graduate fa-3x text-muted mb-3"
+            ></i>
+
+            <h5>
+                No learners registered
+            </h5>
+
+            <p class="text-muted">
+                No learners are currently linked to your account.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+
+<!-- ================================================= -->
+<!-- RECENT NOTIFICATIONS -->
+<!-- ================================================= -->
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-body">
+
+
+        <div
+            class="d-flex justify-content-between
+            align-items-center mb-3"
+        >
+
+            <div>
+
+                <h5 class="fw-bold mb-1">
+                    Recent Notifications
+                </h5>
+
+                <small class="text-muted">
+                    Latest transport updates for your learners.
+                </small>
+
+            </div>
+
+
+            {% if unread_notifications > 0 %}
+
+                <span class="badge bg-primary">
+
+                    {{ unread_notifications }}
+                    Unread
+
+                </span>
+
+            {% endif %}
+
+        </div>
+
+
+
+        {% if notifications %}
+
+
+            {% for notification in notifications %}
+
+
+                <div
+                    class="p-3 mb-3 rounded border
+
+                    {% if notification.is_read %}
+
+                        bg-light
+
+                    {% else %}
+
+                        bg-primary bg-opacity-10
+
+                    {% endif %}"
+                >
+
+                    <div
+                        class="d-flex justify-content-between
+                        align-items-start"
+                    >
+
+
+                        <!-- Notification content -->
+
+                        <div class="d-flex">
+
+
+                            <!-- ICON -->
+
+                            <div class="me-3">
+
+                                {% if notification.notification_type == "DEPARTURE" %}
+
+                                    <div
+                                        class="rounded-circle bg-primary
+                                        text-white d-flex
+                                        align-items-center
+                                        justify-content-center"
+                                        style="width: 40px; height: 40px;"
+                                    >
+
+                                        <i class="fas fa-bus"></i>
+
+                                    </div>
+
+
+                                {% elif notification.notification_type == "ARRIVAL" %}
+
+                                    <div
+                                        class="rounded-circle bg-success
+                                        text-white d-flex
+                                        align-items-center
+                                        justify-content-center"
+                                        style="width: 40px; height: 40px;"
+                                    >
+
+                                        <i class="fas fa-check"></i>
+
+                                    </div>
+
+
+                                {% elif notification.notification_type == "DELAY" %}
+
+                                    <div
+                                        class="rounded-circle bg-warning
+                                        text-dark d-flex
+                                        align-items-center
+                                        justify-content-center"
+                                        style="width: 40px; height: 40px;"
+                                    >
+
+                                        <i class="fas fa-clock"></i>
+
+                                    </div>
+
+
+                                {% elif notification.notification_type == "INCIDENT" %}
+
+                                    <div
+                                        class="rounded-circle bg-danger
+                                        text-white d-flex
+                                        align-items-center
+                                        justify-content-center"
+                                        style="width: 40px; height: 40px;"
+                                    >
+
+                                        <i class="fas fa-exclamation"></i>
+
+                                    </div>
+
+
+                                {% else %}
+
+                                    <div
+                                        class="rounded-circle bg-primary
+                                        text-white d-flex
+                                        align-items-center
+                                        justify-content-center"
+                                        style="width: 40px; height: 40px;"
+                                    >
+
+                                        <i class="fas fa-bell"></i>
+
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <!-- TEXT -->
+
+                            <div>
+
+                                <div class="mb-1">
+
+                                    <strong>
+                                        {{ notification.get_notification_type_display }}
+                                    </strong>
+
+
+                                    {% if not notification.is_read %}
+
+                                        <span class="badge bg-primary ms-2">
+                                            New
+                                        </span>
+
+                                    {% endif %}
+
+                                </div>
+
+
+                                <p class="mb-1">
+
+                                    {{ notification.message }}
+
+                                </p>
+
+
+                                {% if notification.trip %}
+
+                                    <small class="text-muted">
+
+                                        <strong>
+                                            Bus:
+                                        </strong>
+
+                                        {{ notification.trip.assignment.bus.registration_number }}
+
+                                        &nbsp; | &nbsp;
+
+                                        <strong>
+                                            Route:
+                                        </strong>
+
+                                        {{ notification.trip.assignment.route.name }}
+
+                                    </small>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- TIME -->
+
+                        <div class="text-end ms-3">
+
+                            <small class="text-muted">
+
+                                {{ notification.sent_at|date:"d M H:i" }}
+
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+            {% endfor %}
+
+
+            <!-- VIEW ALL -->
+
+            <div class="text-center mt-3">
+
+                <a
+                    href="{% url 'notifications:notification_list' %}"
+                    class="btn btn-outline-primary btn-sm"
+                >
+
+                    <i class="fas fa-bell me-1"></i>
+
+                    View All Notifications
+
+                </a>
+
+            </div>
+
+
+        {% else %}
+
+
+            <div class="text-center py-5">
+
+                <i
+                    class="fas fa-bell-slash fa-3x text-muted mb-3"
+                ></i>
+
+                <h5>
+                    No notifications
+                </h5>
+
+                <p class="text-muted mb-0">
+                    You currently have no transport notifications.
+                </p>
+
+            </div>
+
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}{{ route.name }}{% endblock %}
+
+{% block content %}
+
+<div class="page-header mb-4">
+
+    <div>
+        <h2 class="fw-bold mb-1">
+            {{ route.name }}
+        </h2>
+
+        <p class="text-muted">
+            Route information and pickup points.
+        </p>
+    </div>
+
+    <div class="d-flex gap-2">
+
+        <a
+            href="{% url 'transport:route_update' route.id %}"
+            class="btn btn-outline-primary"
+        >
+            <i class="fas fa-edit"></i>
+            Edit Route
+        </a>
+
+        <a
+            href="{% url 'transport:pickup_point_create' route.id %}"
+            class="btn btn-primary"
+        >
+            <i class="fas fa-map-marker-alt"></i>
+            Add Pickup Point
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- Route Information -->
+
+<div class="card shadow-sm border-0 mb-4">
+
+    <div class="card-body">
+
+        <h5 class="fw-bold mb-3">
+            Route Information
+        </h5>
+
+        <div class="row">
+
+            <div class="col-md-4 mb-3">
+
+                <small class="text-muted">
+                    Route Name
+                </small>
+
+                <div class="fw-bold">
+                    {{ route.name }}
+                </div>
+
+            </div>
+
+
+            <div class="col-md-4 mb-3">
+
+                <small class="text-muted">
+                    Schedule
+                </small>
+
+                <div class="fw-bold">
+                    {{ route.schedule|default:"Not specified" }}
+                </div>
+
+            </div>
+
+
+            <div class="col-md-4 mb-3">
+
+                <small class="text-muted">
+                    Pickup Points
+                </small>
+
+                <div class="fw-bold">
+                    {{ pickup_points.count }}
+                </div>
+
+            </div>
+
+
+            <div class="col-12">
+
+                <small class="text-muted">
+                    Description
+                </small>
+
+                <div>
+                    {{ route.description|default:"No description provided." }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Pickup Points -->
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-body">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <h5 class="fw-bold mb-0">
+                Pickup Points
+            </h5>
+
+            <a
+                href="{% url 'transport:pickup_point_create' route.id %}"
+                class="btn btn-sm btn-primary"
+            >
+                <i class="fas fa-plus"></i>
+                Add Point
+            </a>
+
+        </div>
+
+
+        {% if pickup_points %}
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+
+                    <tr>
+                        <th>Order</th>
+                        <th>Pickup Point</th>
+                        <th>Latitude</th>
+                        <th>Longitude</th>
+                        <th class="text-center">
+                            Actions
+                        </th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for point in pickup_points %}
+
+                    <tr>
+
+                        <td>
+                            <span class="badge bg-secondary">
+                                {{ point.order }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <strong>
+                                {{ point.name }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ point.latitude|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ point.longitude|default:"-" }}
+                        </td>
+
+                        <td class="text-center">
+
+                            <a
+                                href="{% url 'transport:pickup_point_update' point.id %}"
+                                class="btn btn-sm btn-outline-primary"
+                            >
+                                <i class="fas fa-edit"></i>
+                            </a>
+
+                            <a
+                                href="{% url 'transport:pickup_point_delete' point.id %}"
+                                class="btn btn-sm btn-outline-danger"
+                            >
+                                <i class="fas fa-trash"></i>
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="text-center py-4">
+
+            <i class="fas fa-map-marker-alt fa-2x text-muted mb-3"></i>
+
+            <p class="text-muted mb-3">
+                No pickup points have been added to this route.
+            </p>
+
+            <a
+                href="{% url 'transport:pickup_point_create' route.id %}"
+                class="btn btn-primary"
+            >
+                Add First Pickup Point
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

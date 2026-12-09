@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Assignment{% endblock %}
+
+{% block content %}
+
+<div class="page-header mb-4">
+
+    <div>
+        <h2 class="fw-bold mb-1">
+            Delete Transport Assignment
+        </h2>
+
+        <p class="text-muted">
+            Confirm removal of this transport assignment.
+        </p>
+    </div>
+
+</div>
+
+
+<div class="row justify-content-center">
+
+    <div class="col-md-7">
+
+        <div class="card shadow-sm border-0">
+
+            <div class="card-body p-5 text-center">
+
+                <div class="mb-4">
+
+                    <i
+                        class="fas fa-exclamation-triangle fa-3x text-danger"
+                    ></i>
+
+                </div>
+
+
+                <h3 class="fw-bold mb-3">
+                    Are you sure?
+                </h3>
+
+
+                <p class="text-muted mb-4">
+
+                    You are about to delete this transport assignment.
+
+                </p>
+
+
+                <!-- Assignment Information -->
+
+                <div class="bg-light rounded p-4 text-start mb-4">
+
+                    {% if assignment.learner %}
+
+                    <div class="mb-2">
+
+                        <strong>
+                            Assignment Type:
+                        </strong>
+
+                        <span class="badge bg-info text-dark ms-2">
+                            Individual
+                        </span>
+
+                    </div>
+
+                    <div class="mb-2">
+
+                        <strong>
+                            Learner:
+                        </strong>
+
+                        {{ assignment.learner.first_name }}
+                        {{ assignment.learner.last_name }}
+
+                    </div>
+
+                    <div class="mb-2">
+
+                        <strong>
+                            Grade:
+                        </strong>
+
+                        {{ assignment.learner.grade }}
+
+                    </div>
+
+                    {% else %}
+
+                    <div class="mb-2">
+
+                        <strong>
+                            Assignment Type:
+                        </strong>
+
+                        <span class="badge bg-primary ms-2">
+                            Grade Group
+                        </span>
+
+                    </div>
+
+                    <div class="mb-2">
+
+                        <strong>
+                            Grade(s):
+                        </strong>
+
+                        {% for grade in assignment.grades.all %}
+
+                            <span class="badge bg-secondary me-1">
+                                {{ grade }}
+                            </span>
+
+                        {% empty %}
+
+                            <span class="text-muted">
+                                No grades specified
+                            </span>
+
+                        {% endfor %}
+
+                    </div>
+
+                    {% endif %}
+
+
+                    <div class="mb-2">
+
+                        <strong>
+                            Bus:
+                        </strong>
+
+                        {{ assignment.bus.registration_number }}
+
+                    </div>
+
+
+                    <div class="mb-2">
+
+                        <strong>
+                            Driver:
+                        </strong>
+
+                        {{ assignment.driver.user.get_full_name|default:assignment.driver.user.username }}
+
+                    </div>
+
+
+                    <div>
+
+                        <strong>
+                            Route:
+                        </strong>
+
+                        {{ assignment.route.name }}
+
+                    </div>
+
+                </div>
+
+
+                <div class="alert alert-danger text-start">
+
+                    <i class="fas fa-info-circle me-1"></i>
+
+                    Deleting this assignment will remove the transport
+                    relationship between the selected learner/grade group,
+                    bus, driver and route.
+
+                </div>
+
+
+                <!-- Confirmation -->
+
+                <form method="post">
+
+                    {% csrf_token %}
+
+                    <button
+                        type="submit"
+                        class="btn btn-danger me-2"
+                    >
+                        <i class="fas fa-trash"></i>
+                        Yes, Delete Assignment
+                    </button>
+
+
+                    <a
+                        href="{% url 'transport:assignment_list' %}"
+                        class="btn btn-secondary"
+                    >
+                        <i class="fas fa-arrow-left"></i>
+                        Cancel
+                    </a>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

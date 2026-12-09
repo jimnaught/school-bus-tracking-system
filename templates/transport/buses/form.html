@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ page_title }} | GPS-enabled School Transport Tracking and Notification System
+{% endblock %}
+
+{% block page_title %}
+{{ page_title }}
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid p-0">
+
+    <div class="page-header-section">
+
+        <div>
+            <h4 class="fw-bold mb-1">
+                {{ page_title }}
+            </h4>
+
+            <p class="text-muted mb-0">
+                Enter the school bus information below.
+            </p>
+        </div>
+
+        <a
+            href="{% url 'transport:bus_list' %}"
+            class="btn btn-light border"
+        >
+            <i class="fa-solid fa-arrow-left me-2"></i>
+            Back
+        </a>
+
+    </div>
+
+
+    <div class="content-card form-card">
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+
+            {% if form.non_field_errors %}
+
+                <div class="alert alert-danger">
+
+                    {{ form.non_field_errors }}
+
+                </div>
+
+            {% endif %}
+
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Registration Number
+                    </label>
+
+                    {{ form.registration_number }}
+
+                    {% for error in form.registration_number.errors %}
+                        <div class="field-error">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Bus Model
+                    </label>
+
+                    {{ form.model }}
+
+                    {% for error in form.model.errors %}
+                        <div class="field-error">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Year
+                    </label>
+
+                    {{ form.year }}
+
+                    {% for error in form.year.errors %}
+                        <div class="field-error">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Capacity
+                    </label>
+
+                    {{ form.capacity }}
+
+                    {% for error in form.capacity.errors %}
+                        <div class="field-error">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Status
+                    </label>
+
+                    {{ form.status }}
+
+                    {% for error in form.status.errors %}
+                        <div class="field-error">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        GPS Tracking Device ID
+                    </label>
+
+                    {{ form.tracking_device_id }}
+
+                    {% for error in form.tracking_device_id.errors %}
+
+                        <div class="text-danger small">
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                    <small class="text-muted">
+                        Enter the unique device ID used by the Android GPS application.
+                    </small>
+
+                </div>
+
+
+
+
+            </div>
+
+
+            <div class="form-actions">
+
+                <a
+                    href="{% url 'transport:bus_list' %}"
+                    class="btn btn-light border"
+                >
+                    Cancel
+                </a>
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                >
+                    <i class="fa-solid fa-floppy-disk me-2"></i>
+                    {{ button_text }}
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

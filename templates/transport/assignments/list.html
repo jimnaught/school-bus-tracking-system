@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block title %}Transport Assignments{% endblock %}
+
+{% block content %}
+
+<div class="page-header mb-4">
+
+    <div>
+
+        <h2 class="fw-bold mb-1">
+            Transport Assignments
+        </h2>
+
+        <p class="text-muted">
+            Manage grade-based and individual transport assignments.
+        </p>
+
+    </div>
+
+    <a
+        href="{% url 'transport:assignment_create' %}"
+        class="btn btn-primary"
+    >
+        <i class="fas fa-plus"></i>
+        Create Assignment
+    </a>
+
+</div>
+
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-body">
+
+        {% if assignments %}
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+
+                    <tr>
+
+                        <th>#</th>
+                        <th>Type</th>
+                        <th>Learner / Grade(s)</th>
+                        <th>Bus</th>
+                        <th>Driver</th>
+                        <th>Route</th>
+                        <th>Status</th>
+                        <th class="text-center">
+                            Actions
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                {% for assignment in assignments %}
+
+                    <tr>
+
+                        <td>
+                            {{ forloop.counter }}
+                        </td>
+
+
+                        <!-- Type -->
+
+                        <td>
+
+                            {% if assignment.learner %}
+
+                                <span class="badge bg-info text-dark">
+                                    Individual
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-primary">
+                                    Grade Group
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- Learner / Grades -->
+
+                        <td>
+
+                            {% if assignment.learner %}
+
+                                <strong>
+                                    {{ assignment.learner.first_name }}
+                                    {{ assignment.learner.last_name }}
+                                </strong>
+
+                                <div class="small text-muted">
+                                    {{ assignment.learner.grade }}
+                                </div>
+
+                            {% else %}
+
+                                {% for grade in assignment.grades.all %}
+
+                                    <span class="badge bg-secondary me-1">
+                                        {{ grade }}
+                                    </span>
+
+                                {% empty %}
+
+                                    <span class="text-muted">
+                                        No grades
+                                    </span>
+
+                                {% endfor %}
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- Bus -->
+
+                        <td>
+
+                            <span class="badge bg-primary">
+                                {{ assignment.bus.registration_number }}
+                            </span>
+
+                        </td>
+
+
+                        <!-- Driver -->
+
+                        <td>
+
+                            {{ assignment.driver.user.get_full_name|default:assignment.driver.user.username }}
+
+                        </td>
+
+
+                        <!-- Route -->
+
+                        <td>
+                            {{ assignment.route.name }}
+                        </td>
+
+
+                        <!-- Status -->
+
+                        <td>
+
+                            {% if assignment.active %}
+
+                                <span class="badge bg-success">
+                                    Active
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-secondary">
+                                    Inactive
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- Actions -->
+
+                        <td class="text-center">
+
+                            <a
+                                href="{% url 'transport:assignment_update' assignment.id %}"
+                                class="btn btn-sm btn-outline-primary"
+                                title="Edit"
+                            >
+                                <i class="fas fa-edit"></i>
+                            </a>
+
+
+                            <a
+                                href="{% url 'transport:assignment_delete' assignment.id %}"
+                                class="btn btn-sm btn-outline-danger"
+                                title="Delete"
+                            >
+                                <i class="fas fa-trash"></i>
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="text-center py-5">
+
+            <i class="fas fa-link fa-3x text-muted mb-3"></i>
+
+            <h5>
+                No transport assignments
+            </h5>
+
+            <p class="text-muted">
+                Create a grade-based assignment to get started.
+            </p>
+
+            <a
+                href="{% url 'transport:assignment_create' %}"
+                class="btn btn-primary"
+            >
+                <i class="fas fa-plus"></i>
+                Create Assignment
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

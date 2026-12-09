@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block title %}
+Notifications
+{% endblock %}
+
+{% block page_title %}
+Notifications
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header mb-4">
+
+    <div>
+
+        <h2 class="fw-bold mb-1">
+            Notifications
+        </h2>
+
+        <p class="text-muted mb-0">
+            Transport events and system notifications.
+        </p>
+
+    </div>
+
+
+    {% if unread_count > 0 %}
+
+        <span class="badge bg-primary align-self-center">
+            {{ unread_count }} Unread
+        </span>
+
+    {% endif %}
+
+</div>
+
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-body">
+
+        {% if notifications %}
+
+            {% for notification in notifications %}
+
+                <div
+                    class="p-3 mb-3 rounded
+                    {% if notification.is_read %}
+                        bg-light
+                    {% else %}
+                        bg-primary bg-opacity-10 border-start border-primary border-4
+                    {% endif %}"
+                >
+
+                    <div
+                        class="d-flex justify-content-between align-items-start"
+                    >
+
+                        <div class="d-flex">
+
+
+                            <!-- ICON -->
+
+                            <div class="me-3">
+
+                                {% if notification.notification_type == "DEPARTURE" %}
+
+                                    <i
+                                        class="fas fa-bus fa-lg text-primary"
+                                    ></i>
+
+                                {% elif notification.notification_type == "ARRIVAL" %}
+
+                                    <i
+                                        class="fas fa-check-circle fa-lg text-success"
+                                    ></i>
+
+                                {% elif notification.notification_type == "DELAY" %}
+
+                                    <i
+                                        class="fas fa-clock fa-lg text-warning"
+                                    ></i>
+
+                                {% elif notification.notification_type == "INCIDENT" %}
+
+                                    <i
+                                        class="fas fa-exclamation-triangle fa-lg text-danger"
+                                    ></i>
+
+                                {% else %}
+
+                                    <i
+                                        class="fas fa-bell fa-lg text-primary"
+                                    ></i>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <!-- CONTENT -->
+
+                            <div>
+
+                                <h6 class="fw-bold mb-1">
+
+                                    {{ notification.get_notification_type_display }}
+
+                                    {% if not notification.is_read %}
+
+                                        <span class="badge bg-primary ms-2">
+                                            New
+                                        </span>
+
+                                    {% endif %}
+
+                                </h6>
+
+
+                                <p class="mb-1">
+                                    {{ notification.message }}
+                                </p>
+
+
+                                {% if notification.trip %}
+
+                                    <small class="text-muted">
+
+                                        <strong>
+                                            Bus:
+                                        </strong>
+
+                                        {{ notification.trip.assignment.bus.registration_number }}
+
+                                        &nbsp;|&nbsp;
+
+                                        <strong>
+                                            Route:
+                                        </strong>
+
+                                        {{ notification.trip.assignment.route.name }}
+
+                                    </small>
+
+                                {% endif %}
+
+
+                                {% if request.user.profile.role == "ADMIN" or request.user.profile.role == "MANAGEMENT" %}
+
+                                    <div class="small text-muted mt-1">
+
+                                        Parent:
+                                        {{ notification.parent.user.get_full_name|default:notification.parent.user.username }}
+
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- RIGHT SIDE -->
+
+                        <div class="text-end">
+
+                            <small class="text-muted d-block mb-2">
+
+                                {{ notification.sent_at|date:"d M Y H:i" }}
+
+                            </small>
+
+
+                            {% if not notification.is_read %}
+
+                                <form
+                                    method="post"
+                                    action="{% url 'notifications:mark_notification_read' notification.id %}"
+                                >
+
+                                    {% csrf_token %}
+
+                                    <button
+                                        type="submit"
+                                        class="btn btn-sm btn-outline-primary"
+                                    >
+                                        <i class="fas fa-check"></i>
+                                        Mark Read
+                                    </button>
+
+                                </form>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="text-center py-5">
+
+                <i
+                    class="fas fa-bell-slash fa-3x text-muted mb-3"
+                ></i>
+
+                <h5>
+                    No notifications
+                </h5>
+
+                <p class="text-muted mb-0">
+                    There are currently no transport notifications.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

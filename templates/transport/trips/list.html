@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+
+{% block title %}Trips{% endblock %}
+
+{% block content %}
+
+<div class="page-header mb-4">
+
+    <div>
+
+        <h2 class="fw-bold mb-1">
+            Trips
+        </h2>
+
+        <p class="text-muted">
+            Schedule and monitor school transport trips.
+        </p>
+
+    </div>
+
+    <a
+        href="{% url 'transport:trip_create' %}"
+        class="btn btn-primary"
+    >
+        <i class="fas fa-plus"></i>
+        Create Trip
+    </a>
+
+</div>
+
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-body">
+
+        {% if trips %}
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+
+                    <tr>
+                        <th>#</th>
+                        <th>Route</th>
+                        <th>Bus</th>
+                        <th>Driver</th>
+                        <th>Group / Learner</th>
+                        <th>Status</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>Distance</th>
+                        <th class="text-center">
+                            Actions
+                        </th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for trip in trips %}
+
+                    <tr>
+
+                        <td>
+                            {{ forloop.counter }}
+                        </td>
+
+
+                        <td>
+                            <strong>
+                                {{ trip.assignment.route.name }}
+                            </strong>
+                        </td>
+
+
+                        <td>
+                            <span class="badge bg-primary">
+                                {{ trip.assignment.bus.registration_number }}
+                            </span>
+                        </td>
+
+
+                        <td>
+                            {{ trip.assignment.driver.user.get_full_name|default:trip.assignment.driver.user.username }}
+                        </td>
+
+
+                        <td>
+
+                            {% if trip.assignment.learner %}
+
+                                <span class="badge bg-info text-dark">
+                                    Individual
+                                </span>
+
+                                <div class="small mt-1">
+                                    {{ trip.assignment.learner.first_name }}
+                                    {{ trip.assignment.learner.last_name }}
+                                </div>
+
+                            {% else %}
+
+                                <span class="badge bg-secondary">
+                                    Grade Group
+                                </span>
+
+                                <div class="small mt-1">
+
+                                    {% for grade in trip.assignment.grades.all %}
+
+                                        {{ grade }}{% if not forloop.last %}, {% endif %}
+
+                                    {% endfor %}
+
+                                </div>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td>
+
+                            {% if trip.status == "SCHEDULED" %}
+
+                                <span class="badge bg-secondary">
+                                    Scheduled
+                                </span>
+
+                            {% elif trip.status == "ACTIVE" %}
+
+                                <span class="badge bg-success">
+                                    Active
+                                </span>
+
+                            {% elif trip.status == "COMPLETED" %}
+
+                                <span class="badge bg-primary">
+                                    Completed
+                                </span>
+
+                            {% elif trip.status == "DELAYED" %}
+
+                                <span class="badge bg-warning text-dark">
+                                    Delayed
+                                </span>
+
+                            {% elif trip.status == "CANCELLED" %}
+
+                                <span class="badge bg-danger">
+                                    Cancelled
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td>
+
+                            {% if trip.start_time %}
+                                {{ trip.start_time|date:"d M Y H:i" }}
+                            {% else %}
+                                -
+                            {% endif %}
+
+                        </td>
+
+
+                        <td>
+
+                            {% if trip.end_time %}
+                                {{ trip.end_time|date:"d M Y H:i" }}
+                            {% else %}
+                                -
+                            {% endif %}
+
+                        </td>
+
+
+                        <td>
+
+                            {% if trip.distance_km %}
+                                {{ trip.distance_km }} km
+                            {% else %}
+                                -
+                            {% endif %}
+
+                        </td>
+
+
+                        <td class="text-center">
+
+                            {% if trip.status == "SCHEDULED" %}
+
+                                <form
+                                    method="post"
+                                    action="{% url 'transport:trip_start' trip.id %}"
+                                    class="d-inline"
+                                >
+
+                                    {% csrf_token %}
+
+                                    <button
+                                        type="submit"
+                                        class="btn btn-sm btn-outline-success"
+                                        title="Start Trip"
+                                    >
+                                        <i class="fas fa-play"></i>
+                                    </button>
+
+                                </form>
+
+                            {% elif trip.status == "ACTIVE" %}
+
+                                <form
+                                    method="post"
+                                    action="{% url 'transport:trip_complete' trip.id %}"
+                                    class="d-inline"
+                                >
+
+                                    {% csrf_token %}
+
+                                    <button
+                                        type="submit"
+                                        class="btn btn-sm btn-outline-primary"
+                                        title="Complete Trip"
+                                    >
+                                        <i class="fas fa-check"></i>
+                                    </button>
+
+                                </form>
+
+                            {% endif %}
+
+
+                            {% if trip.status != "COMPLETED" %}
+
+                                <a
+                                    href="{% url 'transport:trip_update' trip.id %}"
+                                    class="btn btn-sm btn-outline-secondary"
+                                    title="Edit"
+                                >
+                                    <i class="fas fa-edit"></i>
+                                </a>
+
+                            {% endif %}
+
+
+                            <a
+                                href="{% url 'transport:trip_delete' trip.id %}"
+                                class="btn btn-sm btn-outline-danger"
+                                title="Delete"
+                            >
+                                <i class="fas fa-trash"></i>
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="text-center py-5">
+
+            <i class="fas fa-bus fa-3x text-muted mb-3"></i>
+
+            <h5>
+                No trips scheduled
+            </h5>
+
+            <p class="text-muted">
+                Create a trip from an active transport assignment.
+            </p>
+
+            <a
+                href="{% url 'transport:trip_create' %}"
+                class="btn btn-primary"
+            >
+                <i class="fas fa-plus"></i>
+                Create Trip
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,543 @@
+{% extends "base.html" %}
+
+{% block title %}
+Transport Reports | GPS-enabled School Transport Tracking and Notification System
+{% endblock %}
+
+{% block page_title %}
+Transport Reports
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid p-0">
+
+    <!-- =========================================================
+         HEADER
+         ========================================================= -->
+
+    <div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+
+        <div>
+            <h4 class="fw-bold mb-1">
+                Transport Reports
+            </h4>
+
+            <p class="text-muted mb-0">
+                Review school transport trip history and operational statistics.
+            </p>
+        </div>
+
+        <button
+            type="button"
+            class="btn btn-primary d-print-none"
+            onclick="window.print()"
+        >
+            <i class="fa-solid fa-print me-1"></i>
+            Print Report
+        </button>
+
+    </div>
+
+    <!-- =========================================================
+         SUMMARY CARDS
+         ========================================================= -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+            <div class="dashboard-card">
+                <div class="card-icon blue">
+                    <i class="fa-solid fa-road"></i>
+                </div>
+                <div>
+                    <span class="card-label">Total Trips</span>
+                    <h3 class="mb-0">{{ total_trips }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="dashboard-card">
+                <div class="card-icon green">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div>
+                    <span class="card-label">Completed</span>
+                    <h3 class="mb-0">{{ completed_trips }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="dashboard-card">
+                <div class="card-icon orange">
+                    <i class="fa-solid fa-route"></i>
+                </div>
+                <div>
+                    <span class="card-label">Active</span>
+                    <h3 class="mb-0">{{ active_trips }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="dashboard-card">
+                <div class="card-icon red">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+                <div>
+                    <span class="card-label">Delayed</span>
+                    <h3 class="mb-0">{{ delayed_trips }}</h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- =========================================================
+         REPORT GRAPHS
+         ========================================================= -->
+
+    <div class="row g-4 mb-4">
+
+        <!-- TRIP STATUS DISTRIBUTION -->
+        <div class="col-lg-5">
+            <div class="content-card h-100">
+
+                <div class="content-card-header">
+                    <div>
+                        <h5 class="mb-1">Trip Status Distribution</h5>
+                        <small>
+                            Distribution of trips according to their current status.
+                        </small>
+                    </div>
+                </div>
+
+                <div class="p-3">
+                    <div style="position: relative; height: 300px;">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- TRIP ACTIVITY TREND -->
+        <div class="col-lg-7">
+            <div class="content-card h-100">
+
+                <div class="content-card-header">
+                    <div>
+                        <h5 class="mb-1">Trip Activity Trend</h5>
+                        <small>
+                            Number of recorded trips over time.
+                        </small>
+                    </div>
+                </div>
+
+                <div class="p-3">
+                    <div style="position: relative; height: 300px;">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- =========================================================
+         REPORT FILTERS
+         ========================================================= -->
+
+    <div class="card shadow-sm border-0 mb-4 d-print-none">
+
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="fw-bold mb-1">
+                        <i class="fa-solid fa-filter me-2"></i>
+                        Filter Reports
+                    </h5>
+
+                    <small class="text-muted">
+                        Filter transport records by date, bus, driver, route or trip status.
+                    </small>
+                </div>
+            </div>
+
+            <form method="get">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6 col-lg-2">
+                        <label class="form-label fw-semibold">Date From</label>
+                        <input
+                            type="date"
+                            name="date_from"
+                            class="form-control"
+                            value="{{ selected_date_from }}"
+                        >
+                    </div>
+
+                    <div class="col-md-6 col-lg-2">
+                        <label class="form-label fw-semibold">Date To</label>
+                        <input
+                            type="date"
+                            name="date_to"
+                            class="form-control"
+                            value="{{ selected_date_to }}"
+                        >
+                    </div>
+
+                    <div class="col-md-6 col-lg-2">
+                        <label class="form-label fw-semibold">Bus</label>
+                        <select name="bus" class="form-select">
+                            <option value="">All Buses</option>
+
+                            {% for bus in buses %}
+                                <option
+                                    value="{{ bus.id }}"
+                                    {% if selected_bus == bus.id|stringformat:"s" %}selected{% endif %}
+                                >
+                                    {{ bus.registration_number }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 col-lg-2">
+                        <label class="form-label fw-semibold">Driver</label>
+                        <select name="driver" class="form-select">
+                            <option value="">All Drivers</option>
+
+                            {% for driver in drivers %}
+                                <option
+                                    value="{{ driver.id }}"
+                                    {% if selected_driver == driver.id|stringformat:"s" %}selected{% endif %}
+                                >
+                                    {{ driver.user.get_full_name|default:driver.user.username }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 col-lg-2">
+                        <label class="form-label fw-semibold">Route</label>
+                        <select name="route" class="form-select">
+                            <option value="">All Routes</option>
+
+                            {% for route in routes %}
+                                <option
+                                    value="{{ route.id }}"
+                                    {% if selected_route == route.id|stringformat:"s" %}selected{% endif %}
+                                >
+                                    {{ route.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 col-lg-2">
+                        <label class="form-label fw-semibold">Status</label>
+                        <select name="status" class="form-select">
+                            <option value="">All Statuses</option>
+
+                            {% for value, label in status_choices %}
+                                <option
+                                    value="{{ value }}"
+                                    {% if selected_status == value %}selected{% endif %}
+                                >
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-filter me-1"></i>
+                        Apply Filters
+                    </button>
+
+                    <a
+                        href="{% url 'reports:transport_reports' %}"
+                        class="btn btn-outline-secondary"
+                    >
+                        <i class="fa-solid fa-rotate-left me-1"></i>
+                        Clear
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- =========================================================
+         TRIP REPORT TABLE
+         ========================================================= -->
+
+    <div class="content-card">
+
+        <div class="content-card-header">
+            <div>
+                <h5 class="mb-1">Trip History</h5>
+                <small>Recorded school transport activities.</small>
+            </div>
+
+            <span class="badge bg-light text-dark">
+                {{ total_trips }} trip{{ total_trips|pluralize }}
+            </span>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead>
+                    <tr>
+                        <th>Trip</th>
+                        <th>Bus</th>
+                        <th>Driver</th>
+                        <th>Route</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>Distance</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for trip in trips %}
+                        <tr>
+
+                            <td>
+                                <strong>#{{ trip.id }}</strong>
+                            </td>
+
+                            <td>
+                                {% if trip.assignment and trip.assignment.bus %}
+                                    <div class="fw-semibold">
+                                        {{ trip.assignment.bus.registration_number }}
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted">Not assigned</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if trip.assignment and trip.assignment.driver %}
+                                    {{ trip.assignment.driver }}
+                                {% else %}
+                                    <span class="text-muted">Not assigned</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if trip.assignment and trip.assignment.route %}
+                                    {{ trip.assignment.route.name }}
+                                {% else %}
+                                    <span class="text-muted">Not assigned</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if trip.start_time %}
+                                    <div>{{ trip.start_time|date:"d M Y" }}</div>
+                                    <small class="text-muted">
+                                        {{ trip.start_time|time:"H:i" }}
+                                    </small>
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if trip.end_time %}
+                                    <div>{{ trip.end_time|date:"d M Y" }}</div>
+                                    <small class="text-muted">
+                                        {{ trip.end_time|time:"H:i" }}
+                                    </small>
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if trip.distance_km is not None %}
+                                    {{ trip.distance_km|floatformat:1 }} km
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if trip.status == "COMPLETED" %}
+                                    <span class="badge bg-success">Completed</span>
+                                {% elif trip.status == "ACTIVE" %}
+                                    <span class="badge bg-primary">Active</span>
+                                {% elif trip.status == "DELAYED" %}
+                                    <span class="badge bg-warning text-dark">Delayed</span>
+                                {% elif trip.status == "CANCELLED" %}
+                                    <span class="badge bg-danger">Cancelled</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Scheduled</span>
+                                {% endif %}
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+                        <tr>
+                            <td colspan="8">
+                                <div class="text-center py-5">
+                                    <i class="fa-solid fa-file-circle-xmark fa-2x text-muted mb-3"></i>
+
+                                    <h6 class="fw-bold">
+                                        No Trip Records
+                                    </h6>
+
+                                    <p class="text-muted mb-0">
+                                        No transport trips match the selected filters.
+                                    </p>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+    <!-- =========================================================
+         REPORT NOTE
+         ========================================================= -->
+
+    <div class="mt-3">
+        <small class="text-muted">
+            Report generated from recorded transport trip data.
+        </small>
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    // =====================================================
+    // TRIP STATUS DISTRIBUTION
+    // =====================================================
+
+    const statusCanvas = document.getElementById("statusChart");
+
+    if (statusCanvas) {
+
+        const statusLabels = {{ status_chart_labels|safe }};
+        const statusValues = {{ status_chart_values|safe }};
+
+        new Chart(statusCanvas, {
+            type: "doughnut",
+
+            data: {
+                labels: statusLabels,
+                datasets: [
+                    {
+                        data: statusValues,
+                        backgroundColor: [
+                            "#6c757d",
+                            "#0d6efd",
+                            "#198754",
+                            "#ffc107",
+                            "#dc3545"
+                        ],
+                        borderWidth: 2,
+                        borderColor: "#ffffff"
+                    }
+                ]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+        });
+    }
+
+
+    // =====================================================
+    // TRIP ACTIVITY TREND
+    // =====================================================
+
+    const trendCanvas = document.getElementById("trendChart");
+
+    if (trendCanvas) {
+
+        const trendLabels = {{ trend_chart_labels|safe }};
+        const trendValues = {{ trend_chart_values|safe }};
+
+        new Chart(trendCanvas, {
+            type: "line",
+
+            data: {
+                labels: trendLabels,
+                datasets: [
+                    {
+                        label: "Trips",
+                        data: trendValues,
+                        fill: true,
+                        tension: 0.3,
+                        borderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }
+                ]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                },
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    }
+
+});
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+
+<div class="page-header mb-4">
+
+    <div>
+
+        <h2 class="fw-bold mb-1">
+            {{ title }}
+        </h2>
+
+        <p class="text-muted">
+            Assign school transport by grade or to an individual learner.
+        </p>
+
+    </div>
+
+</div>
+
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-body">
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+
+                <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+
+            {% endif %}
+
+
+            <!-- Assignment Type -->
+
+            <div class="mb-4">
+
+                <label class="form-label fw-bold">
+                    Assignment Type
+                </label>
+
+                <div>
+
+                    {% for radio in form.assignment_type %}
+
+                        <div class="form-check mb-2">
+
+                            {{ radio.tag }}
+
+                            <label class="form-check-label ms-1">
+                                {{ radio.choice_label }}
+                            </label>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            <div class="row">
+
+
+                <!-- Grade Assignment -->
+
+                <div
+                    class="col-12 mb-4"
+                    id="grade-assignment-section"
+                >
+
+                    <div class="card bg-light border-0">
+
+                        <div class="card-body">
+
+                            <h5 class="fw-bold mb-2">
+                                Assign to Grade(s)
+                            </h5>
+
+                            <p class="text-muted small">
+                                Select all grades that use this
+                                bus, driver and route.
+                            </p>
+
+
+                            {{ form.grades }}
+
+
+                            {% for error in form.grades.errors %}
+
+                                <div class="text-danger small">
+                                    {{ error }}
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Individual Assignment -->
+
+                <div
+                    class="col-md-6 mb-3"
+                    id="learner-assignment-section"
+                >
+
+                    <label class="form-label">
+                        Individual Learner
+                    </label>
+
+                    {{ form.learner }}
+
+                    {% for error in form.learner.errors %}
+
+                        <div class="text-danger small">
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- Bus -->
+
+                <div class="col-md-6 mb-3">
+
+                    <label class="form-label">
+                        Bus
+                    </label>
+
+                    {{ form.bus }}
+
+                    {% for error in form.bus.errors %}
+
+                        <div class="text-danger small">
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- Driver -->
+
+                <div class="col-md-6 mb-3">
+
+                    <label class="form-label">
+                        Driver
+                    </label>
+
+                    {{ form.driver }}
+
+                    {% for error in form.driver.errors %}
+
+                        <div class="text-danger small">
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- Route -->
+
+                <div class="col-md-6 mb-3">
+
+                    <label class="form-label">
+                        Route
+                    </label>
+
+                    {{ form.route }}
+
+                    {% for error in form.route.errors %}
+
+                        <div class="text-danger small">
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- Active -->
+
+                <div class="col-12 mb-3">
+
+                    <div class="form-check">
+
+                        {{ form.active }}
+
+                        <label
+                            class="form-check-label"
+                            for="{{ form.active.id_for_label }}"
+                        >
+                            Active Assignment
+                        </label>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="alert alert-info">
+
+                <i class="fas fa-info-circle me-1"></i>
+
+                <strong>Grade assignment:</strong>
+                one assignment can cover several grades.
+
+                <br>
+
+                <strong>Individual assignment:</strong>
+                use this when a particular learner needs a
+                different bus or route.
+
+            </div>
+
+
+            <div class="d-flex gap-2 mt-4">
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                >
+                    <i class="fas fa-save"></i>
+                    Save Assignment
+                </button>
+
+                <a
+                    href="{% url 'transport:assignment_list' %}"
+                    class="btn btn-secondary"
+                >
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const radios = document.querySelectorAll(
+        'input[name="assignment_type"]'
+    );
+
+    const gradeSection = document.getElementById(
+        "grade-assignment-section"
+    );
+
+    const learnerSection = document.getElementById(
+        "learner-assignment-section"
+    );
+
+
+    function updateAssignmentType() {
+
+        const selected = document.querySelector(
+            'input[name="assignment_type"]:checked'
+        );
+
+        if (!selected) {
+            return;
+        }
+
+
+        if (selected.value === "GROUP") {
+
+            gradeSection.style.display = "block";
+            learnerSection.style.display = "none";
+
+        } else {
+
+            gradeSection.style.display = "none";
+            learnerSection.style.display = "block";
+
+        }
+
+    }
+
+
+    radios.forEach(function (radio) {
+
+        radio.addEventListener(
+            "change",
+            updateAssignmentType
+        );
+
+    });
+
+
+    updateAssignmentType();
+
+});
+
+</script>
+
+{% endblock %}

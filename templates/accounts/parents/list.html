@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Parents{% endblock %}
+
+{% block content %}
+
+<div class="page-header mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Parents</h2>
+        <p class="text-muted">
+            Manage parent accounts and contact information.
+        </p>
+    </div>
+
+    <a href="{% url 'parent_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add Parent
+    </a>
+</div>
+
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-body">
+
+        {% if parents %}
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Address</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for parent in parents %}
+
+                    <tr>
+
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>
+                            <strong>
+                                {{ parent.user.get_full_name|default:parent.user.username }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ parent.user.username }}
+                        </td>
+
+                        <td>
+                            {{ parent.user.email|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ parent.user.profile.phone|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ parent.address|default:"-" }}
+                        </td>
+
+                        <td class="text-center">
+
+                            <a
+                                href="{% url 'parent_update' parent.id %}"
+                                class="btn btn-sm btn-outline-primary"
+                            >
+                                <i class="fas fa-edit"></i>
+                            </a>
+
+                            <a
+                                href="{% url 'parent_delete' parent.id %}"
+                                class="btn btn-sm btn-outline-danger"
+                            >
+                                <i class="fas fa-trash"></i>
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="text-center py-5">
+
+            <i class="fas fa-users fa-3x text-muted mb-3"></i>
+
+            <h5>No parents registered</h5>
+
+            <p class="text-muted">
+                Add the first parent to the system.
+            </p>
+
+            <a
+                href="{% url 'parent_create' %}"
+                class="btn btn-primary"
+            >
+                <i class="fas fa-plus"></i>
+                Add Parent
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

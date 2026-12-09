@@ -1,0 +1,554 @@
+{% extends "base.html" %}
+
+{% block title %}
+Dashboard | GPS-enabled School Transport Tracking and Notification System
+{% endblock %}
+
+{% block page_title %}
+Dashboard
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid p-0">
+
+    <!-- =========================================================
+         HEADER
+         ========================================================= -->
+
+    <div class="mb-4">
+
+        <h4 class="fw-bold mb-1">
+            Transport Dashboard
+        </h4>
+
+        <p class="text-muted mb-0">
+            Monitor school transport operations at Anderson Adventist High School.
+        </p>
+
+    </div>
+
+
+    <!-- =========================================================
+         SUMMARY CARDS
+         ========================================================= -->
+
+    <div class="row g-3 mb-4">
+
+        <!-- TOTAL BUSES -->
+        <div class="col-xl-3 col-md-6">
+
+            <div class="dashboard-card">
+
+                <div class="card-icon blue">
+                    <i class="fa-solid fa-bus"></i>
+                </div>
+
+                <div>
+
+                    <span class="card-label">
+                        Total Buses
+                    </span>
+
+                    <h3 class="mb-0">
+                        {{ total_buses }}
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ACTIVE BUSES -->
+        <div class="col-xl-3 col-md-6">
+
+            <div class="dashboard-card">
+
+                <div class="card-icon green">
+                    <i class="fa-solid fa-location-dot"></i>
+                </div>
+
+                <div>
+
+                    <span class="card-label">
+                        Active Buses
+                    </span>
+
+                    <h3 class="mb-0">
+                        {{ active_buses }}
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ACTIVE TRIPS -->
+        <div class="col-xl-3 col-md-6">
+
+            <div class="dashboard-card">
+
+                <div class="card-icon orange">
+                    <i class="fa-solid fa-route"></i>
+                </div>
+
+                <div>
+
+                    <span class="card-label">
+                        Active Trips
+                    </span>
+
+                    <h3 class="mb-0">
+                        {{ active_trips }}
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- DELAYED TRIPS -->
+        <div class="col-xl-3 col-md-6">
+
+            <div class="dashboard-card">
+
+                <div class="card-icon red">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+
+                <div>
+
+                    <span class="card-label">
+                        Delayed Trips
+                    </span>
+
+                    <h3 class="mb-0">
+                        {{ delayed_trips }}
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================================
+         MAIN ROW
+         ========================================================= -->
+
+    <div class="row g-4">
+
+
+        <!-- =====================================================
+             LIVE TRACKING
+             ===================================================== -->
+
+        <div class="col-xl-8">
+
+            <div class="content-card h-100">
+
+                <div class="content-card-header">
+
+                    <div>
+
+                        <h5 class="mb-1">
+                            Live Bus Tracking
+                        </h5>
+
+                        <small>
+                            Monitor current school transport activity.
+                        </small>
+
+                    </div>
+
+
+                    <a
+                        href="{% url 'live_tracking' %}"
+                        class="btn btn-sm btn-primary"
+                    >
+                        <i class="fa-solid fa-map-location-dot me-1"></i>
+                        View Map
+                    </a>
+
+                </div>
+
+
+                <div class="tracking-placeholder">
+
+                    <i class="fa-solid fa-map-location-dot"></i>
+
+                    <h6>
+                        Live Tracking
+                    </h6>
+
+                    <p>
+                        View the real-time locations of tracked school buses.
+                    </p>
+
+                    <a
+                        href="{% url 'live_tracking' %}"
+                        class="btn btn-primary btn-sm"
+                    >
+                        Open Live Tracking
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================================
+             RECENT NOTIFICATIONS
+             ===================================================== -->
+
+        <div class="col-xl-4">
+
+            <div class="content-card h-100">
+
+                <div class="content-card-header">
+
+                    <div>
+
+                        <h5 class="mb-1">
+                            Recent Notifications
+                        </h5>
+
+                        <small>
+                            Latest transport events.
+                        </small>
+
+                    </div>
+
+
+                    <a
+                        href="{% url 'notifications:notification_list' %}"
+                        class="btn btn-sm btn-outline-primary"
+                    >
+                        View All
+                    </a>
+
+                </div>
+
+
+                {% for notification in recent_notifications %}
+
+                    <div class="notification-item">
+
+                        <!-- ICON -->
+                        <div class="notification-icon
+                            {% if notification.notification_type == 'DEPARTURE' %}
+                                success
+                            {% elif notification.notification_type == 'ARRIVAL' %}
+                                success
+                            {% elif notification.notification_type == 'DELAY' %}
+                                warning
+                            {% elif notification.notification_type == 'INCIDENT' %}
+                                danger
+                            {% else %}
+                                blue
+                            {% endif %}
+                        ">
+
+                            {% if notification.notification_type == "DEPARTURE" %}
+                                <i class="fa-solid fa-bus"></i>
+
+                            {% elif notification.notification_type == "ARRIVAL" %}
+                                <i class="fa-solid fa-flag-checkered"></i>
+
+                            {% elif notification.notification_type == "DELAY" %}
+                                <i class="fa-solid fa-clock"></i>
+
+                            {% elif notification.notification_type == "INCIDENT" %}
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+
+                            {% else %}
+                                <i class="fa-solid fa-bell"></i>
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- CONTENT -->
+                        <div class="flex-grow-1">
+
+                            <div class="d-flex justify-content-between gap-2">
+
+                                <strong>
+                                    {{ notification.get_notification_type_display }}
+                                </strong>
+
+
+                                {% if not notification.is_read %}
+
+                                    <span class="badge bg-primary">
+                                        New
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <small class="d-block mt-1">
+                                {{ notification.message }}
+                            </small>
+
+
+                            <span>
+                                {{ notification.sent_at|timesince }} ago
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                {% empty %}
+
+                    <div class="text-center py-4">
+
+                        <i class="fa-regular fa-bell-slash fa-2x text-muted mb-2"></i>
+
+                        <p class="text-muted mb-0">
+                            No recent notifications.
+                        </p>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================================
+         CHART + QUICK INFORMATION
+         ========================================================= -->
+
+    <div class="row g-4 mt-1">
+
+
+        <!-- =====================================================
+             TRANSPORT ACTIVITY CHART
+             ===================================================== -->
+
+        <div class="col-xl-8">
+
+            <div class="content-card">
+
+                <div class="content-card-header">
+
+                    <div>
+
+                        <h5 class="mb-1">
+                            Transport Activity
+                        </h5>
+
+                        <small>
+                            Trip activity for the current school week.
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <div style="height: 300px;">
+
+                    <canvas id="transportChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================================
+             QUICK INFORMATION
+             ===================================================== -->
+
+        <div class="col-xl-4">
+
+            <div class="content-card">
+
+                <div class="content-card-header">
+
+                    <div>
+
+                        <h5 class="mb-1">
+                            Quick Information
+                        </h5>
+
+                        <small>
+                            Current transport records.
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <div class="quick-info">
+
+                    <div>
+
+                        <span>
+                            Drivers
+                        </span>
+
+                        <strong>
+                            {{ total_drivers }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Learners
+                        </span>
+
+                        <strong>
+                            {{ total_learners }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Active Trips
+                        </span>
+
+                        <strong>
+                            {{ active_trips }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Delayed Trips
+                        </span>
+
+                        <strong>
+                            {{ delayed_trips }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const chartElement = document.getElementById("transportChart");
+
+    if (!chartElement) {
+        return;
+    }
+
+
+    new Chart(chartElement, {
+
+        type: "line",
+
+        data: {
+
+            labels: [
+                {% for label in weekly_trip_labels %}
+                    "{{ label }}"{% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ],
+
+            datasets: [{
+
+                label: "Trips",
+
+                data: [
+                    {% for count in weekly_trip_data %}
+                        {{ count }}{% if not forloop.last %},{% endif %}
+                    {% endfor %}
+                ],
+
+                borderWidth: 2,
+
+                tension: 0.35,
+
+                fill: false
+
+            }]
+
+        },
+
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+                    display: true
+                }
+
+            },
+
+            scales: {
+
+                y: {
+
+                    beginAtZero: true,
+
+                    ticks: {
+                        precision: 0
+                    }
+
+                }
+
+            }
+
+        }
+
+    });
+
+});
+
+</script>
+
+{% endblock %}

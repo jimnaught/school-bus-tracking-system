@@ -1,0 +1,982 @@
+{% extends "base.html" %}
+
+{% block title %}
+Bus Location
+{% endblock %}
+
+{% block page_title %}
+Bus Location
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header mb-4">
+
+    <div>
+
+        <h2 class="fw-bold mb-1">
+            Bus Location
+        </h2>
+
+        <p class="text-muted mb-0">
+            Monitor the school bus transporting your learner(s).
+        </p>
+
+    </div>
+
+</div>
+
+
+<div class="row">
+
+
+    <!-- ================================================= -->
+    <!-- MAP -->
+    <!-- ================================================= -->
+
+    <div class="col-lg-8 mb-4">
+
+        <div class="card shadow-sm border-0">
+
+            <div class="card-body p-0">
+
+                <div
+                    id="parentMap"
+                    style="
+                        width: 100%;
+                        height: 450px;
+                        border-radius: 8px;
+                    "
+                ></div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- LEARNER / BUS INFORMATION -->
+    <!-- ================================================= -->
+
+    <div class="col-lg-4 mb-4">
+
+        <div class="card shadow-sm border-0">
+
+            <div class="card-body">
+
+                <h5 class="fw-bold mb-3">
+                    My Learners
+                </h5>
+
+
+                <div id="learnerStatus">
+
+                    {% for item in learner_transport %}
+
+                        <div class="border-bottom pb-3 mb-3">
+
+                            <div class="d-flex justify-content-between align-items-center">
+
+                                <strong>
+
+                                    {{ item.learner.first_name }}
+                                    {{ item.learner.last_name }}
+
+                                </strong>
+
+
+                                {% if item.source == "AMBIGUOUS" %}
+
+                                    <span class="badge bg-warning text-dark">
+                                        Assignment Issue
+                                    </span>
+
+                                {% elif item.assignment %}
+
+                                    <span class="badge bg-success">
+                                        Assigned
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-secondary">
+                                        Not Assigned
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <div class="small text-muted mt-1">
+
+                                {{ item.learner.grade }}
+
+                            </div>
+
+
+                            {% if item.assignment %}
+
+                                <div class="mt-2">
+
+                                    <div class="small">
+
+                                        <strong>
+                                            Bus:
+                                        </strong>
+
+                                        {{ item.assignment.bus.registration_number }}
+
+                                    </div>
+
+
+                                    <div class="small">
+
+                                        <strong>
+                                            Route:
+                                        </strong>
+
+                                        {{ item.assignment.route.name }}
+
+                                    </div>
+
+                                </div>
+
+
+                                <div
+                                    id="bus-status-{{ item.assignment.bus.id }}"
+                                    class="small text-muted mt-2"
+                                >
+                                    Checking GPS...
+                                </div>
+
+
+                            {% elif item.source == "AMBIGUOUS" %}
+
+                                <div class="alert alert-warning mt-2 mb-0 small">
+
+                                    <i class="fas fa-triangle-exclamation me-1"></i>
+
+                                    Multiple grade-based transport
+                                    assignments match this learner.
+
+                                    An individual transport assignment
+                                    is required to identify the correct bus.
+
+                                </div>
+
+
+                            {% else %}
+
+                                <div class="small text-muted mt-2">
+
+                                    <i class="fas fa-circle-exclamation me-1"></i>
+
+                                    No transport assignment is currently
+                                    available.
+
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                    {% empty %}
+
+                        <div class="text-center py-4">
+
+                            <i
+                                class="fas fa-user-graduate fa-2x text-muted mb-2"
+                            ></i>
+
+                            <p class="text-muted mb-0">
+
+                                No learners are linked to your account.
+
+                            </p>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- LAST UPDATE -->
+        <!-- ================================================= -->
+
+        <div class="card shadow-sm border-0 mt-3">
+
+            <div class="card-body">
+
+                <small class="text-muted">
+                    Last map update
+                </small>
+
+                <div
+                    id="lastUpdate"
+                    class="fw-bold mt-1"
+                >
+                    Waiting...
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<!-- ================================================= -->
+<!-- LEAFLET -->
+<!-- ================================================= -->
+
+<link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+
+        // =================================================
+        // MAP
+        // =================================================
+
+        const map = L.map(
+            "parentMap"
+        ).setView(
+            [-19.45, 29.82],
+            12
+        );
+
+
+        // =================================================
+        // CARTO
+        // =================================================
+
+        /*
+         * Keep the same CARTO key you are already using.
+         * Do not change the working key.
+         */
+
+        const CARTO_KEY =
+            "cb1_48um_1_e8f5c305aa7e5e23f6bd2a3d";
+
+
+        L.tileLayer(
+            `https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`,
+            {
+                maxZoom: 20,
+
+                attribution:
+                    '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap contributors</a>, ' +
+                    '&copy; <a href="https://carto.com/attributions" target="_blank">CARTO</a>'
+            }
+        ).addTo(map);
+
+
+        // =================================================
+        // MARKERS
+        // =================================================
+
+        const markers = {};
+
+        const lastPositions = {};
+
+        let mapPositioned = false;
+
+
+        // =================================================
+        // BUS ICON
+        // =================================================
+
+        const busIcon = L.divIcon({
+
+            className:
+                "custom-parent-bus-marker",
+
+            html: `
+                <div style="
+                    background: #0d6efd;
+                    color: white;
+                    width: 38px;
+                    height: 38px;
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    border: 3px solid white;
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+                ">
+                    <i class="fas fa-bus"></i>
+                </div>
+            `,
+
+            iconSize: [38, 38],
+
+            iconAnchor: [19, 19]
+
+        });
+
+
+        // =================================================
+        // ANIMATE MARKER
+        // =================================================
+
+        function animateMarker(
+            marker,
+            startLatLng,
+            endLatLng,
+            duration = 1200
+        ) {
+
+            const startTime =
+                performance.now();
+
+
+            function animate(currentTime) {
+
+                const elapsed =
+                    currentTime -
+                    startTime;
+
+
+                const progress =
+                    Math.min(
+                        elapsed / duration,
+                        1
+                    );
+
+
+                const easedProgress =
+                    progress < 0.5
+                        ? 2 *
+                          progress *
+                          progress
+
+                        : 1 -
+                          Math.pow(
+                              -2 * progress + 2,
+                              2
+                          ) / 2;
+
+
+                const lat =
+                    startLatLng.lat +
+                    (
+                        endLatLng.lat -
+                        startLatLng.lat
+                    ) *
+                    easedProgress;
+
+
+                const lng =
+                    startLatLng.lng +
+                    (
+                        endLatLng.lng -
+                        startLatLng.lng
+                    ) *
+                    easedProgress;
+
+
+                marker.setLatLng([
+                    lat,
+                    lng
+                ]);
+
+
+                if (progress < 1) {
+
+                    requestAnimationFrame(
+                        animate
+                    );
+
+                }
+
+            }
+
+
+            requestAnimationFrame(
+                animate
+            );
+
+        }
+
+
+        // =================================================
+        // POPUP
+        // =================================================
+
+        function createPopup(location) {
+
+            const status =
+                location.trip_status === "ACTIVE"
+                    ? "<span class='text-success fw-bold'>Active Trip</span>"
+                    : "<span class='text-secondary'>No Active Trip</span>";
+
+
+            return `
+
+                <div style="min-width:220px;">
+
+                    <h6 class="fw-bold mb-2">
+
+                        <i class="fas fa-bus me-1"></i>
+
+                        ${location.registration_number}
+
+                    </h6>
+
+
+                    <div class="mb-1">
+
+                        <strong>
+                            Route:
+                        </strong>
+
+                        ${
+                            location.route
+                            || "Not assigned"
+                        }
+
+                    </div>
+
+
+                    <div class="mb-1">
+
+                        <strong>
+                            Status:
+                        </strong>
+
+                        ${status}
+
+                    </div>
+
+
+                    <div class="mb-1">
+
+                        <strong>
+                            Speed:
+                        </strong>
+
+                        ${
+                            location.speed !== null
+                                ? Number(
+                                    location.speed
+                                  ).toFixed(1)
+                                : "0.0"
+                        }
+
+                        km/h
+
+                    </div>
+
+
+                    <div class="mt-2">
+
+                        <strong>
+                            Learner(s):
+                        </strong>
+
+                        ${
+                            location.learners &&
+                            location.learners.length > 0
+                                ? location.learners.join(", ")
+                                : "None"
+                        }
+
+                    </div>
+
+
+                    <div class="mt-2 text-muted small">
+
+                        Last received:
+                        ${
+                            formatTime(
+                                location.received_at
+                            )
+                        }
+
+                    </div>
+
+                </div>
+
+            `;
+
+        }
+
+
+        // =================================================
+        // LOAD LOCATIONS
+        // =================================================
+
+        async function loadLocations() {
+
+            try {
+
+                const response =
+                    await fetch(
+                        "{% url 'parent_latest_locations' %}",
+                        {
+                            method: "GET",
+
+                            headers: {
+                                "X-Requested-With":
+                                    "XMLHttpRequest"
+                            },
+
+                            cache: "no-store"
+                        }
+                    );
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        `HTTP ${response.status}`
+                    );
+
+                }
+
+
+                const data =
+                    await response.json();
+
+
+                if (!data.success) {
+
+                    console.error(
+                        data.error
+                    );
+
+                    return;
+
+                }
+
+
+                const locations =
+                    data.locations || [];
+
+
+                // =================================================
+                // PROCESS LOCATIONS
+                // =================================================
+
+                locations.forEach(
+                    function (location) {
+
+
+                        const newPosition =
+                            L.latLng(
+                                location.latitude,
+                                location.longitude
+                            );
+
+
+                        // -----------------------------------------
+                        // CREATE MARKER
+                        // -----------------------------------------
+
+                        if (
+                            !markers[
+                                location.bus_id
+                            ]
+                        ) {
+
+                            const marker =
+                                L.marker(
+                                    newPosition,
+                                    {
+                                        icon:
+                                            busIcon
+                                    }
+                                ).addTo(map);
+
+
+                            marker.bindPopup(
+                                createPopup(
+                                    location
+                                )
+                            );
+
+
+                            markers[
+                                location.bus_id
+                            ] = marker;
+
+
+                            lastPositions[
+                                location.bus_id
+                            ] = newPosition;
+
+                        }
+
+
+                        // -----------------------------------------
+                        // UPDATE MARKER
+                        // -----------------------------------------
+
+                        else {
+
+                            const marker =
+                                markers[
+                                    location.bus_id
+                                ];
+
+
+                            const previousPosition =
+                                lastPositions[
+                                    location.bus_id
+                                ];
+
+
+                            if (
+                                previousPosition &&
+                                (
+                                    previousPosition.lat !==
+                                    newPosition.lat ||
+                                    previousPosition.lng !==
+                                    newPosition.lng
+                                )
+                            ) {
+
+                                animateMarker(
+                                    marker,
+                                    previousPosition,
+                                    newPosition,
+                                    1200
+                                );
+
+                            }
+
+
+                            lastPositions[
+                                location.bus_id
+                            ] = newPosition;
+
+
+                            marker.setPopupContent(
+                                createPopup(
+                                    location
+                                )
+                            );
+
+                        }
+
+
+                        // -----------------------------------------
+                        // UPDATE LEARNER BUS STATUS
+                        // -----------------------------------------
+
+                        const statusElement =
+                            document.getElementById(
+                                `bus-status-${location.bus_id}`
+                            );
+
+
+                        if (statusElement) {
+
+                            const isActive =
+                                location.trip_status ===
+                                "ACTIVE";
+
+
+                            if (isActive) {
+
+                                statusElement.innerHTML = `
+
+                                    <span
+                                        class="text-success fw-bold"
+                                    >
+
+                                        <i
+                                            class="fas fa-circle me-1"
+                                            style="font-size: 8px;"
+                                        ></i>
+
+                                        Live GPS
+
+                                    </span>
+
+
+                                    <div class="mt-1">
+
+                                        <i
+                                            class="fas fa-tachometer-alt me-1"
+                                        ></i>
+
+                                        ${
+                                            location.speed !== null
+                                                ? Number(
+                                                    location.speed
+                                                  ).toFixed(1)
+                                                : "0.0"
+                                        }
+
+                                        km/h
+
+                                    </div>
+
+
+                                    <div class="text-muted mt-1">
+
+                                        Last update:
+                                        ${
+                                            formatTime(
+                                                location.received_at
+                                            )
+                                        }
+
+                                    </div>
+
+                                `;
+
+                            } else {
+
+                                statusElement.innerHTML = `
+
+                                    <span
+                                        class="text-success fw-bold"
+                                    >
+
+                                        <i
+                                            class="fas fa-location-dot me-1"
+                                        ></i>
+
+                                        GPS Connected
+
+                                    </span>
+
+
+                                    <div class="text-muted mt-1">
+
+                                        Last update:
+                                        ${
+                                            formatTime(
+                                                location.received_at
+                                            )
+                                        }
+
+                                    </div>
+
+                                `;
+
+                            }
+
+                        }
+
+
+                        // -----------------------------------------
+                        // AUTO POSITION MAP
+                        // -----------------------------------------
+
+                        if (!mapPositioned) {
+
+                            map.setView(
+                                [
+                                    location.latitude,
+                                    location.longitude
+                                ],
+                                16,
+                                {
+                                    animate: true,
+                                    duration: 1
+                                }
+                            );
+
+
+                            mapPositioned = true;
+
+                        }
+
+
+                        // -----------------------------------------
+                        // FOLLOW BUS IF OUTSIDE VIEW
+                        // -----------------------------------------
+
+                        const marker =
+                            markers[
+                                location.bus_id
+                            ];
+
+
+                        const currentPosition =
+                            marker.getLatLng();
+
+
+                        if (
+                            !map.getBounds()
+                                .pad(-0.15)
+                                .contains(
+                                    currentPosition
+                                )
+                        ) {
+
+                            map.panTo(
+                                currentPosition,
+                                {
+                                    animate: true,
+                                    duration: 1
+                                }
+                            );
+
+                        }
+
+                    }
+                );
+
+
+                // =================================================
+                // HANDLE ASSIGNED BUSES WITH NO GPS
+                // =================================================
+
+                const assignedStatusElements =
+                    document.querySelectorAll(
+                        '[id^="bus-status-"]'
+                    );
+
+
+                assignedStatusElements.forEach(
+                    function (element) {
+
+                        const busId =
+                            element.id.replace(
+                                "bus-status-",
+                                ""
+                            );
+
+
+                        const hasLocation =
+                            locations.some(
+                                function (location) {
+
+                                    return String(
+                                        location.bus_id
+                                    ) === String(
+                                        busId
+                                    );
+
+                                }
+                            );
+
+
+                        if (!hasLocation) {
+
+                            element.innerHTML = `
+
+                                <span
+                                    class="text-danger fw-bold"
+                                >
+
+                                    <i
+                                        class="fas fa-circle me-1"
+                                        style="font-size: 8px;"
+                                    ></i>
+
+                                    No GPS signal
+
+                                </span>
+
+                                <div class="text-muted mt-1">
+
+                                    Waiting for the bus location...
+
+                                </div>
+
+                            `;
+
+                        }
+
+                    }
+                );
+
+
+                // =================================================
+                // LAST UPDATE
+                // =================================================
+
+                document.getElementById(
+                    "lastUpdate"
+                ).textContent =
+                    new Date()
+                        .toLocaleTimeString();
+
+            }
+
+
+            catch (error) {
+
+                console.error(
+                    "Parent GPS loading error:",
+                    error
+                );
+
+            }
+
+        }
+
+
+        // =================================================
+        // TIME FORMAT
+        // =================================================
+
+        function formatTime(value) {
+
+            if (!value) {
+                return "-";
+            }
+
+
+            return new Date(
+                value
+            ).toLocaleTimeString();
+
+        }
+
+
+        // =================================================
+        // INITIAL LOAD
+        // =================================================
+
+        loadLocations();
+
+
+        // =================================================
+        // REFRESH EVERY 5 SECONDS
+        // =================================================
+
+        setInterval(
+            loadLocations,
+            5000
+        );
+
+    }
+
+);
+
+</script>
+
+{% endblock %}

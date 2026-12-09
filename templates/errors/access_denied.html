@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Access Denied{% endblock %}
+
+{% block page_title %}Access Denied{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-12 col-md-9 col-lg-7 col-xl-6">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body text-center p-4 p-md-5">
+
+                    <!-- Security icon -->
+                    <div
+                        class="d-flex align-items-center justify-content-center
+                               rounded-circle mx-auto mb-4"
+                        style="
+                            width: 90px;
+                            height: 90px;
+                            background: #fee2e2;
+                            color: #dc3545;
+                            font-size: 42px;
+                        "
+                    >
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+
+                    <!-- Heading -->
+                    <h2 class="fw-bold mb-3">
+                        Access Denied
+                    </h2>
+
+                    <!-- Message -->
+                    <p class="text-muted mb-2">
+                        {{ error_message|default:"You do not have permission to access this page." }}
+                    </p>
+
+                    <p class="text-muted small mb-4">
+                        This area is restricted based on your account role.
+                    </p>
+
+                    <!-- Dashboard button -->
+                    <a href="/" class="btn btn-primary px-4 py-2">
+                        <i class="fa-solid fa-house me-2"></i>
+                        Go to Dashboard
+                    </a>
+
+                    <hr class="my-4">
+
+                    <!-- Help message -->
+                    <div class="alert alert-light border small mb-0">
+                        <i class="fa-solid fa-circle-info me-2 text-primary"></i>
+                        If you believe this is a mistake, please contact
+                        your system administrator.
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

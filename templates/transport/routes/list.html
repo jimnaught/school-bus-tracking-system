@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Routes{% endblock %}
+
+{% block content %}
+
+<div class="page-header mb-4">
+
+    <div>
+        <h2 class="fw-bold mb-1">
+            Routes
+        </h2>
+
+        <p class="text-muted">
+            Manage school transport routes and pickup points.
+        </p>
+    </div>
+
+    <a
+        href="{% url 'transport:route_create' %}"
+        class="btn btn-primary"
+    >
+        <i class="fas fa-plus"></i>
+        Add Route
+    </a>
+
+</div>
+
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-body">
+
+        {% if routes %}
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Route Name</th>
+                        <th>Description</th>
+                        <th>Schedule</th>
+                        <th>Pickup Points</th>
+                        <th class="text-center">
+                            Actions
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for route in routes %}
+
+                    <tr>
+
+                        <td>
+                            {{ forloop.counter }}
+                        </td>
+
+                        <td>
+                            <strong>
+                                {{ route.name }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ route.description|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ route.schedule|default:"-" }}
+                        </td>
+
+                        <td>
+                            <span class="badge bg-primary">
+                                {{ route.pickup_points.count }}
+                            </span>
+                        </td>
+
+                        <td class="text-center">
+
+                            <a
+                                href="{% url 'transport:route_detail' route.id %}"
+                                class="btn btn-sm btn-outline-primary"
+                                title="View"
+                            >
+                                <i class="fas fa-eye"></i>
+                            </a>
+
+                            <a
+                                href="{% url 'transport:route_update' route.id %}"
+                                class="btn btn-sm btn-outline-secondary"
+                                title="Edit"
+                            >
+                                <i class="fas fa-edit"></i>
+                            </a>
+
+                            <a
+                                href="{% url 'transport:route_delete' route.id %}"
+                                class="btn btn-sm btn-outline-danger"
+                                title="Delete"
+                            >
+                                <i class="fas fa-trash"></i>
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="text-center py-5">
+
+            <i class="fas fa-route fa-3x text-muted mb-3"></i>
+
+            <h5>
+                No routes registered
+            </h5>
+
+            <p class="text-muted">
+                Create a route to begin managing school transport routes.
+            </p>
+
+            <a
+                href="{% url 'transport:route_create' %}"
+                class="btn btn-primary"
+            >
+                <i class="fas fa-plus"></i>
+                Add Route
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

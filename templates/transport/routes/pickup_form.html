@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+
+<div class="page-header mb-4">
+
+    <div>
+
+        <h2 class="fw-bold mb-1">
+            {{ title }}
+        </h2>
+
+        <p class="text-muted">
+            Route: {{ route.name }}
+        </p>
+
+    </div>
+
+</div>
+
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-body">
+
+        <form method="post">
+
+            {% csrf_token %}
+
+
+            {% if form.non_field_errors %}
+
+                <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+
+            {% endif %}
+
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Pickup Point
+                </label>
+
+                {{ form.name }}
+
+            </div>
+
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+
+                    <label class="form-label">
+                        Latitude
+                    </label>
+
+                    {{ form.latitude }}
+
+                    <small class="text-muted">
+                        Example: -19.450000
+                    </small>
+
+                </div>
+
+
+                <div class="col-md-6 mb-3">
+
+                    <label class="form-label">
+                        Longitude
+                    </label>
+
+                    {{ form.longitude }}
+
+                    <small class="text-muted">
+                        Example: 29.820000
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Pickup Order
+                </label>
+
+                {{ form.order }}
+
+                <small class="text-muted">
+                    Example: 1 for the first pickup point, 2 for the second.
+                </small>
+
+            </div>
+
+
+            <div class="d-flex gap-2 mt-4">
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                >
+                    <i class="fas fa-save"></i>
+                    Save Pickup Point
+                </button>
+
+                <a
+                    href="{% url 'transport:route_detail' route.id %}"
+                    class="btn btn-secondary"
+                >
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
