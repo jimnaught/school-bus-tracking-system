@@ -29,6 +29,25 @@ The system brings transport administration and bus-location monitoring into one 
 - Transport dashboards and summary statistics.
 - Transport reports to support monitoring and administration.
 
+## Application Screenshots
+
+The screenshots below show the main user interfaces and workflows available in the application.
+
+### Output Forms
+
+The application provides role-specific dashboards for administrators, parents and drivers.
+The parent-facing bus location page displays the learner's assigned bus and its latest reported location on the map.
+The transport reports page presents trip records, trip status distribution and trip activity trends to support transport monitoring.
+
+![Administrator, parent and driver dashboards](docs/screenshots/output-forms.png)
+
+
+### Input Forms
+
+The system includes forms for signing in and managing users, parents, learners, drivers, buses, routes, transport assignments and trip status.
+
+![Login, user, parent, learner, driver, bus, route, assignment and trip forms](docs/screenshots/input-forms.png)
+
 ## How Traccar Client Connects to the Application
 
 The mobile **Traccar Client** app is used as the GPS source. When installed on a phone carried in the bus, it can send the phone's location to the Django application's GPS receiving endpoint.
